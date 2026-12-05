@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deriv Trading App</title>
+
+<style>
+body {
+    background:#101827;
+    color:white;
+    font-family:Arial,sans-serif;
+    padding:20px;
+}
+.container {
+    max-width:430px;
+    margin:auto;
+    background:#1e293b;
+    padding:22px;
+    border-radius:14px;
+}
+h2 {
+    text-align:center;
+    color:#00d084;
+}
+label {
+    display:block;
+    margin-top:16px;
+}
+input,select {
+    width:100%;
+    padding:12px;
+    margin-top:7px;
+    box-sizing:border-box;
+    border-radius:7px;
+    border:none;
+    font-size:16px;
+}
+.result {
+    margin-top:20px;
+    padding:18px;
+    background:#064e3b;
+    border-radius:10px;
+    text-align:center;
+}
+.result h1 {
+    color:#00ff9d;
+}
+.buttons {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:22px;
+}
+.trade {
+    padding:18px 5px;
+    border:none;
+    border-radius:9px;
+    color:white;
+    font-size:19px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.rise { background:#079b63; }
+.fall { background:#d93645; }
+.reset {
+    width:100%;
+    padding:13px;
+    margin-top:15px;
+    background:#475569;
+    color:white;
+    border:none;
+    border-radius:7px;
+    cursor:pointer;
+}
+#message {
+    text-align:center;
+    margin-top:18px;
+    color:#fbbf24;
+}
+.note {
+    font-size:12px;
+    color:#cbd5e1;
+    line-height:1.5;
+    margin-top:18px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h2>DERIV TRADING APP</h2>
+
+<label>Account Mode</label>
+<select id="mode">
+<option value="demo">DEMO ACCOUNT</option>
+<option value="real">REAL ACCOUNT</option>
+</select>
+
+<label>Account Balance ($)</label>
+<input type="number" id="balance" value="100" min="0" step="0.01">
+
+<label>Stake Percentage (%)</label>
+<input type="number" id="percentage" value="2" min="0" max="100" step="0.1">
+
+<label>Maximum Stake ($)</label>
+<input type="number" id="maxStake" value="6" min="0" step="0.01">
+
+<div class="result">
+<p>AUTO STAKE</p>
+<h1 id="stake">$2.00</h1>
+<p id="status">Auto Stake Active</p>
+</div>
+
+<label>Manual Stake ($) - Optional</label>
+<input type="number" id="manual"
+placeholder="Leave empty for auto stake"
+min="0" step="0.01">
+
+<div class="buttons">
+<button class="trade rise" onclick="trade('RISE')">
+↑ RISE
+</button>
+<button class="trade fall" onclick="trade('FALL')">
+↓ FALL
+</button>
+</div>
+
+<button class="reset" onclick="resetStake()">
+RESET AUTO STAKE
+</button>
+
+<div id="message">
+Waiting for account connection
+</div>
+
+<p class="note">
+DEMO / REAL selector is a user interface only.
+Live Deriv API connection is not configured.
+No real trades are placed by these buttons.
+</p>
+
+</div>
+
+<script>
+
+function calculateStake() {
+    const balance = Math.max(0,
+        Number(document.getElementById("balance").value) || 0);
+
+    const percentage = Math.max(0,
+        Math.min(100, Number(document.getElementById("percentage").value) || 0));
+
+    const maxStake = Math.max(0,
+        Number(document.getElementById("maxStake").value) || 0);
+
+    const manual = document.getElementById("manual").value;
+
+    let amount = manual !== ""
+        ? Math.max(0, Number(manual) || 0)
+        : balance * percentage / 100;
+
+    const stake = Math.min(amount, maxStake);
+
+    document.getElementById("stake").textContent =
+        "$" + stake.toFixed(2);
+
+    document.getElementById("status").textContent =
+        amount > maxStake ? "Maximum Limit Applied" :
+        manual !== "" ? "Manual Stake Active" : "Auto Stake Active";
+
+    return stake;
+}
+
+function resetStake() {
+    document.getElementById("manual").value = "";
+    calculateStake();
+}
+
+function trade(direction) {
+    const mode = document.getElementById("mode").value;
+    const stake = calculateStake();
+
+    if (stake <= 0) {
+        document.getElementById("message").textContent =
+            "Please enter a valid stake.";
+        return;
+    }
+
+    document.getElementById("message").textContent =
+        direction + " selected | " +
+        mode.toUpperCase() + " | Stake $" +
+        stake.toFixed(2) +
+        " | API connection required.";
+}
+
+["balance", "percentage", "maxStake", "manual"].forEach(id => {
+    document.getElementById(id).addEventListener("input", calculateStake);
+});
+
+calculateStake();
+
+</script>
+</body>
+</html>
