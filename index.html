@@ -1,41 +1,74 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Deriv Trading App</title>
+<title>YAKAA - Deriv Trading App</title>
 
 <style>
+* { box-sizing:border-box; }
+
 body {
     background:#101827;
     color:white;
     font-family:Arial,sans-serif;
-    padding:20px;
+    padding:15px;
 }
+
 .container {
-    max-width:430px;
+    max-width:450px;
     margin:auto;
     background:#1e293b;
     padding:22px;
     border-radius:14px;
 }
+
 h2 {
     text-align:center;
     color:#00d084;
 }
+
 label {
     display:block;
     margin-top:16px;
+    font-size:14px;
 }
-input,select {
+
+input {
     width:100%;
     padding:12px;
     margin-top:7px;
-    box-sizing:border-box;
     border-radius:7px;
     border:none;
     font-size:16px;
+    background:#f1f5f9;
+    color:#111827;
 }
+
+button {
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    padding:13px;
+    font-weight:bold;
+}
+
+.connect {
+    width:100%;
+    margin-top:15px;
+    background:#00c781;
+    color:#062b20;
+    font-size:17px;
+}
+
+.disconnect {
+    width:100%;
+    margin-top:10px;
+    background:#dc3545;
+    color:white;
+}
+
 .result {
     margin-top:20px;
     padding:18px;
@@ -43,164 +76,499 @@ input,select {
     border-radius:10px;
     text-align:center;
 }
+
 .result h1 {
     color:#00ff9d;
+    font-size:32px;
 }
-.buttons {
+
+.info {
+    background:#334155;
+    padding:14px;
+    border-radius:9px;
+    margin-top:15px;
+    line-height:1.8;
+}
+
+.status {
+    text-align:center;
+    color:#fbbf24;
+    margin-top:16px;
+    overflow-wrap:anywhere;
+}
+
+.trade-buttons {
     display:grid;
     grid-template-columns:1fr 1fr;
     gap:12px;
-    margin-top:22px;
+    margin-top:20px;
 }
+
 .trade {
-    padding:18px 5px;
-    border:none;
-    border-radius:9px;
+    padding:17px 5px;
     color:white;
-    font-size:19px;
-    font-weight:bold;
-    cursor:pointer;
+    font-size:18px;
+    opacity:.5;
+    cursor:not-allowed;
 }
+
 .rise { background:#079b63; }
 .fall { background:#d93645; }
-.reset {
-    width:100%;
-    padding:13px;
-    margin-top:15px;
-    background:#475569;
-    color:white;
-    border:none;
-    border-radius:7px;
-    cursor:pointer;
-}
-#message {
-    text-align:center;
-    margin-top:18px;
-    color:#fbbf24;
-}
+
 .note {
     font-size:12px;
     color:#cbd5e1;
-    line-height:1.5;
-    margin-top:18px;
+    line-height:1.6;
+    margin-top:20px;
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
-<h2>DERIV TRADING APP</h2>
+<h2>YAKAA TRADING APP</h2>
 
-<label>Account Mode</label>
-<select id="mode">
-<option value="demo">DEMO ACCOUNT</option>
-<option value="real">REAL ACCOUNT</option>
-</select>
+<div class="info">
+    <b>CONNECTION:</b>
+    <span id="connection">DISCONNECTED</span>
+    <br>
 
-<label>Account Balance ($)</label>
-<input type="number" id="balance" value="100" min="0" step="0.01">
+    <b>ACCOUNT:</b>
+    <span id="accountMode">NOT CONNECTED</span>
+    <br>
 
-<label>Stake Percentage (%)</label>
-<input type="number" id="percentage" value="2" min="0" max="100" step="0.1">
+    <b>ACCOUNT ID:</b>
+    <span id="accountId">---</span>
+    <br>
 
-<label>Maximum Stake ($)</label>
-<input type="number" id="maxStake" value="6" min="0" step="0.01">
+    <b>BALANCE:</b>
+    <span id="balance">$0.00</span>
+</div>
+
+<label>Deriv API Token (PAT)</label>
+
+<input
+    type="password"
+    id="token"
+    placeholder="Paste your PAT token here"
+    autocomplete="off"
+>
+
+<button class="connect" id="connectBtn"
+onclick="connectDeriv()">
+CONNECT DERIV
+</button>
+
+<button class="disconnect"
+onclick="disconnectDeriv()">
+DISCONNECT
+</button>
 
 <div class="result">
-<p>AUTO STAKE</p>
-<h1 id="stake">$2.00</h1>
-<p id="status">Auto Stake Active</p>
+
+    <p>AUTO STAKE (6%)</p>
+
+    <h1 id="stake">$0.00</h1>
+
+    <p id="stakeStatus">Waiting for connection</p>
+
+</div>
+
+<div class="info">
+
+    <b>STAKE PERCENTAGE:</b> 6%
+    <br>
+
+    <b>MAXIMUM STAKE:</b>
+    <span id="maxStake">$0.00</span>
+    <br>
+
+    <b>STAKE MODE:</b> AUTO
+
 </div>
 
 <label>Manual Stake ($) - Optional</label>
-<input type="number" id="manual"
-placeholder="Leave empty for auto stake"
-min="0" step="0.01">
 
-<div class="buttons">
-<button class="trade rise" onclick="trade('RISE')">
-↑ RISE
+<input
+    type="number"
+    id="manual"
+    placeholder="Leave empty for Auto Stake"
+    min="0"
+    step="0.01"
+>
+
+<button
+    style="width:100%;margin-top:12px;background:#475569;color:white"
+    onclick="resetStake()">
+    RESET AUTO STAKE
 </button>
-<button class="trade fall" onclick="trade('FALL')">
-↓ FALL
-</button>
+
+<div class="trade-buttons">
+
+    <button class="trade rise" disabled>
+        ↑ RISE
+    </button>
+
+    <button class="trade fall" disabled>
+        ↓ FALL
+    </button>
+
 </div>
 
-<button class="reset" onclick="resetStake()">
-RESET AUTO STAKE
-</button>
-
-<div id="message">
-Waiting for account connection
+<div class="status" id="message">
+Waiting for Deriv connection
 </div>
 
 <p class="note">
-DEMO / REAL selector is a user interface only.
-Live Deriv API connection is not configured.
-No real trades are placed by these buttons.
+YAKAA APP<br>
+6% Automatic Stake Management.<br>
+Live balance is received through Deriv API.<br>
+Trading buttons remain disabled until the trading
+function is implemented and tested.
+<br><br>
+PAT tokens are not saved in local storage.
+Only connect on a trusted device.
 </p>
 
 </div>
 
 <script>
 
-function calculateStake() {
-    const balance = Math.max(0,
-        Number(document.getElementById("balance").value) || 0);
+// =================================
+// DERIV APP CONFIGURATION
+// =================================
 
-    const percentage = Math.max(0,
-        Math.min(100, Number(document.getElementById("percentage").value) || 0));
+// Enter your numeric Deriv Application ID here.
+// Do not enter your PAT token here.
 
-    const maxStake = Math.max(0,
-        Number(document.getElementById("maxStake").value) || 0);
+const APP_ID = "YOUR_NUMERIC_APP_ID";
 
-    const manual = document.getElementById("manual").value;
+// =================================
+// GLOBAL VARIABLES
+// =================================
 
-    let amount = manual !== ""
-        ? Math.max(0, Number(manual) || 0)
-        : balance * percentage / 100;
+let socket = null;
+let accountBalance = 0;
+let accountCurrency = "USD";
+let connected = false;
+let connectionTimeout = null;
 
-    const stake = Math.min(amount, maxStake);
+// =================================
+// CONNECT DERIV
+// =================================
 
-    document.getElementById("stake").textContent =
-        "$" + stake.toFixed(2);
+function connectDeriv() {
 
-    document.getElementById("status").textContent =
-        amount > maxStake ? "Maximum Limit Applied" :
-        manual !== "" ? "Manual Stake Active" : "Auto Stake Active";
+    const token =
+        document.getElementById("token").value.trim();
 
-    return stake;
-}
+    if (!/^\d+$/.test(APP_ID) ||
+        APP_ID === "YOUR_NUMERIC_APP_ID") {
 
-function resetStake() {
-    document.getElementById("manual").value = "";
-    calculateStake();
-}
-
-function trade(direction) {
-    const mode = document.getElementById("mode").value;
-    const stake = calculateStake();
-
-    if (stake <= 0) {
-        document.getElementById("message").textContent =
-            "Please enter a valid stake.";
+        showMessage(
+            "Please enter your numeric Deriv App ID."
+        );
         return;
     }
 
-    document.getElementById("message").textContent =
-        direction + " selected | " +
-        mode.toUpperCase() + " | Stake $" +
-        stake.toFixed(2) +
-        " | API connection required.";
+    if (!token) {
+        showMessage("Please enter your PAT token.");
+        return;
+    }
+
+    disconnectDeriv(false);
+
+    showMessage("Connecting to Deriv...");
+
+    document.getElementById("connection").textContent =
+        "CONNECTING";
+
+    try {
+
+        socket = new WebSocket(
+            "wss://ws.derivws.com/websockets/v3?app_id=" +
+            encodeURIComponent(APP_ID)
+        );
+
+        connectionTimeout = setTimeout(() => {
+
+            if (!connected) {
+                showMessage("Connection timed out.");
+                disconnectDeriv();
+            }
+
+        }, 15000);
+
+        socket.onopen = function() {
+
+            if (!socket) return;
+
+            socket.send(JSON.stringify({
+                authorize: token
+            }));
+
+        };
+
+        socket.onmessage = function(event) {
+
+            const data = JSON.parse(event.data);
+
+            if (data.error) {
+
+                showMessage(
+                    "Deriv Error: " + data.error.message
+                );
+
+                disconnectDeriv();
+                return;
+            }
+
+            // AUTHORIZATION SUCCESS
+
+            if (data.msg_type === "authorize") {
+
+                clearTimeout(connectionTimeout);
+
+                connected = true;
+
+                const auth = data.authorize;
+
+                accountBalance =
+                    Number(auth.balance) || 0;
+
+                accountCurrency =
+                    auth.currency || "USD";
+
+                document.getElementById("connection")
+                    .textContent = "CONNECTED";
+
+                document.getElementById("accountId")
+                    .textContent = auth.loginid || "---";
+
+                document.getElementById("accountMode")
+                    .textContent =
+                    auth.is_virtual ? "DEMO ACCOUNT" :
+                    "REAL ACCOUNT";
+
+                updateBalance();
+
+                showMessage(
+                    "Deriv account connected successfully."
+                );
+
+                // Subscribe to live balance
+
+                socket.send(JSON.stringify({
+                    balance: 1,
+                    subscribe: 1
+                }));
+
+            }
+
+            // LIVE BALANCE UPDATE
+
+            if (data.msg_type === "balance") {
+
+                accountBalance =
+                    Number(data.balance.balance) || 0;
+
+                accountCurrency =
+                    data.balance.currency || accountCurrency;
+
+                updateBalance();
+
+            }
+
+        };
+
+        socket.onerror = function() {
+
+            showMessage("Connection error. Check settings.");
+
+        };
+
+        socket.onclose = function() {
+
+            clearTimeout(connectionTimeout);
+
+            connected = false;
+
+            document.getElementById("connection")
+                .textContent = "DISCONNECTED";
+
+            document.getElementById("accountMode")
+                .textContent = "NOT CONNECTED";
+
+            document.getElementById("accountId")
+                .textContent = "---";
+
+            accountBalance = 0;
+
+            updateBalance();
+
+        };
+
+    } catch(error) {
+
+        showMessage("Connection failed: " + error.message);
+
+    }
+
 }
 
-["balance", "percentage", "maxStake", "manual"].forEach(id => {
-    document.getElementById(id).addEventListener("input", calculateStake);
+// =================================
+// UPDATE BALANCE
+// =================================
+
+function updateBalance() {
+
+    document.getElementById("balance").textContent =
+        accountCurrency + " " + accountBalance.toFixed(2);
+
+    calculateStake();
+
+}
+
+// =================================
+// AUTO STAKE - 6%
+// =================================
+
+function calculateStake() {
+
+    const maximumStake =
+        accountBalance * 0.06;
+
+    const manual =
+        document.getElementById("manual").value;
+
+    let amount = maximumStake;
+
+    if (manual !== "") {
+
+        amount = Math.max(
+            0,
+            Number(manual) || 0
+        );
+
+    }
+
+    const finalStake =
+        Math.min(amount, maximumStake);
+
+    document.getElementById("stake").textContent =
+        accountCurrency + " " + finalStake.toFixed(2);
+
+    document.getElementById("maxStake").textContent =
+        accountCurrency + " " + maximumStake.toFixed(2);
+
+    document.getElementById("stakeStatus").textContent =
+        !connected ? "Waiting for connection" :
+        manual !== "" && amount > maximumStake ?
+        "Maximum 6% Limit Applied" :
+        manual !== "" ?
+        "Manual Stake Active" :
+        "Auto Stake Active";
+
+    return finalStake;
+
+}
+
+// =================================
+// RESET AUTO STAKE
+// =================================
+
+function resetStake() {
+
+    document.getElementById("manual").value = "";
+
+    calculateStake();
+
+}
+
+// =================================
+// DISCONNECT
+// =================================
+
+function disconnectDeriv(clearToken = true) {
+
+    clearTimeout(connectionTimeout);
+
+    connected = false;
+
+    if (socket) {
+
+        const oldSocket = socket;
+
+        socket = null;
+
+        oldSocket.onclose = null;
+        oldSocket.onerror = null;
+        oldSocket.onmessage = null;
+
+        if (oldSocket.readyState === WebSocket.OPEN ||
+            oldSocket.readyState === WebSocket.CONNECTING) {
+
+            oldSocket.close();
+
+        }
+
+    }
+
+    accountBalance = 0;
+
+    document.getElementById("connection")
+        .textContent = "DISCONNECTED";
+
+    document.getElementById("accountMode")
+        .textContent = "NOT CONNECTED";
+
+    document.getElementById("accountId")
+        .textContent = "---";
+
+    if (clearToken) {
+        document.getElementById("token").value = "";
+    }
+
+    updateBalance();
+
+    if (clearToken) {
+        showMessage("Disconnected from Deriv.");
+    }
+
+}
+
+// =================================
+// MESSAGE
+// =================================
+
+function showMessage(message) {
+
+    document.getElementById("message").textContent =
+        message;
+
+}
+
+// =================================
+// INPUT EVENTS
+// =================================
+
+document.getElementById("manual")
+    .addEventListener("input", calculateStake);
+
+window.addEventListener("beforeunload", function() {
+
+    if (socket) {
+        socket.close();
+    }
+
 });
 
 calculateStake();
 
 </script>
+
 </body>
 </html>
+
